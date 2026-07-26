@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz dos Dinossauros</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(135deg,#16a085,#27ae60);
+}
+
+
+#jogo{
+width:390px;
+background:white;
+padding:25px;
+border-radius:25px;
+text-align:center;
+box-shadow:0 0 25px #0005;
+}
+
+
+h1{
+color:#229954;
+}
+
+
+#fase{
+font-size:20px;
+font-weight:bold;
+margin:15px;
+}
+
+
+#pergunta{
+font-size:18px;
+margin:20px;
+}
+
+
+/* Dinossauro secreto */
+
+#dino{
+opacity:0.15;
+font-size:30px;
+background:none;
+position:absolute;
+top:20px;
+right:20px;
+cursor:pointer;
+}
+
+
+button{
+width:100%;
+padding:15px;
+margin:8px;
+border:none;
+border-radius:15px;
+background:#3498db;
+color:white;
+font-size:17px;
+}
+
+
+.tela{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+text-align:center;
+color:white;
+}
+
+
+#derrota{
+background:#c0392b;
+}
+
+
+#vitoria{
+background:#27ae60;
+}
+
+
+.tela h1{
+color:white;
+font-size:45px;
+}
+
+
+#sim{
+background:#2ecc71;
+}
+
+
+#nao{
+background:#e74c3c;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="jogo">
+
+<h1>🦖 Quiz dos Dinossauros</h1>
+
+<div id="fase"></div>
+
+<div id="pergunta"></div>
+
+
+<!-- Dinossauro secreto -->
+
+<button id="dino" onclick="pularFase()">🦖</button>
+
+
+<div id="opcoes"></div>
+
+</div>
+
+
+
+<div id="derrota" class="tela">
+
+<h1>VOCÊ PERDEU</h1>
+
+<p>Tente novamente!</p>
+
+<br>
+
+<button onclick="reiniciar()">Recomeçar</button>
+
+</div>
+
+
+
+<div id="vitoria" class="tela">
+
+<h1>PARABÉNS!</h1>
+
+<p>Você terminou o quiz!</p>
+
+<br>
+
+<p>Esta última fase é mais difícil.<br>Quer continuar?</p>
+
+<br>
+
+<button id="sim" onclick="abrirLabirinto()">SIM</button>
+
+<button id="nao" onclick="fim()">NÃO</button>
+
+</div>
+
+
+
+<script>
+
+
+let fase=0;
+
+
+let perguntas=[
+
+
+{
+texto:"Este dinossauro tinha três chifres e uma grande proteção na cabeça.",
+opcoes:["Velociraptor","Triceratops","T-Rex"],
+resposta:"Triceratops"
+},
+
+
+{
+texto:"Era um grande predador com dentes fortes e braços pequenos.",
+opcoes:["Braquiossauro","Tiranossauro Rex","Estegossauro"],
+resposta:"Tiranossauro Rex"
+},
+
+
+{
+texto:"Tinha placas nas costas e espinhos na cauda.",
+opcoes:["Estegossauro","Espinossauro","Iguanodonte"],
+resposta:"Estegossauro"
+},
+
+
+{
+texto:"Possuía um pescoço muito longo para alcançar árvores.",
+opcoes:["Anquilossauro","Braquiossauro","Velociraptor"],
+resposta:"Braquiossauro"
+},
+
+
+{
+texto:"Era pequeno, rápido e muito ágil.",
+opcoes:["Velociraptor","Diplodoco","T-Rex"],
+resposta:"Velociraptor"
+},
+{
+texto:"Tinha uma grande vela nas costas e aparência parecida com um crocodilo.",
+opcoes:["Triceratops","Espinossauro","Anquilossauro"],
+resposta:"Espinossauro"
+},
+
+
+{
+texto:"Possuía uma armadura natural no corpo para se proteger.",
+opcoes:["Iguanodonte","Anquilossauro","Parassaurolofo"],
+resposta:"Anquilossauro"
+},
+
+
+{
+texto:"Tinha uma crista longa na cabeça parecida com um tubo.",
+opcoes:["T-Rex","Parassaurolofo","Triceratops"],
+resposta:"Parassaurolofo"
+},
+
+
+{
+texto:"Era um dos maiores dinossauros herbívoros conhecidos.",
+opcoes:["Espinossauro","Braquiossauro","Velociraptor"],
+resposta:"Braquiossauro"
+},
+
+
+{
+texto:"Tinha pescoço e cauda muito longos.",
+opcoes:["Diplodoco","T-Rex","Anquilossauro"],
+resposta:"Diplodoco"
+},
+
+
+{
+texto:"Possuía um bico e andava em duas pernas.",
+opcoes:["Iguanodonte","Estegossauro","Triceratops"],
+resposta:"Iguanodonte"
+},
+
+
+{
+texto:"Parecia um crocodilo gigante e era um predador dos rios.",
+opcoes:["Velociraptor","Espinossauro","Braquiossauro"],
+resposta:"Espinossauro"
+},
+
+
+{
+texto:"Usava sua cauda protegida como defesa.",
+opcoes:["Anquilossauro","Diplodoco","T-Rex"],
+resposta:"Anquilossauro"
+},
+
+
+{
+texto:"Era um dos maiores predadores da história.",
+opcoes:["Parassaurolofo","T-Rex","Iguanodonte"],
+resposta:"T-Rex"
+},
+
+
+{
+texto:"Tinha placas pelo corpo e uma aparência diferente.",
+opcoes:["Estegossauro","Velociraptor","Espinossauro"],
+resposta:"Estegossauro"
+}
+
+
+];
+
+
+function carregar(){
+
+document.getElementById("fase").innerHTML =
+"Fase "+(fase+1)+" / "+perguntas.length;
+
+
+document.getElementById("pergunta").innerHTML =
+perguntas[fase].texto;
+
+
+let area=document.getElementById("opcoes");
+
+area.innerHTML="";
+
+
+perguntas[fase].opcoes.forEach(op=>{
+
+
+let botao=document.createElement("button");
+
+botao.innerHTML=op;
+
+
+botao.onclick=function(){
+
+
+if(op==perguntas[fase].resposta){
+
+proximaFase();
+
+}else{
+
+perder();
+
+}
+
+
+};
+
+
+area.appendChild(botao);
+
+
+});
+
+
+}
+
+
+
+function proximaFase(){
+
+fase++;
+
+
+if(fase>=perguntas.length){
+
+document.getElementById("jogo").style.display="none";
+
+document.getElementById("vitoria").style.display="flex";
+
+
+}else{
+
+carregar();
+
+}
+
+}
+
+
+
+function pularFase(){
+
+proximaFase();
+
+}
+
+
+
+function perder(){
+
+document.getElementById("jogo").style.display="none";
+
+document.getElementById("derrota").style.display="flex";
+
+}
+
+
+
+function reiniciar(){
+
+fase=0;
+
+document.getElementById("derrota").style.display="none";
+
+document.getElementById("jogo").style.display="block";
+
+carregar();
+
+}
+function abrirLabirinto(){
+
+document.body.innerHTML=`
+
+<div id="lab">
+
+<h1>🦖 Labirinto</h1>
+
+<p>Leve o dinossauro até a saída!</p>
+
+<div id="mapa">
+
+<div id="dinoLab">🦖</div>
+
+<div id="saida">🏁</div>
+
+</div>
+
+
+<div id="controles">
+
+<button onclick="mover(0,-1)">⬆️</button>
+
+<br>
+
+<button onclick="mover(-1,0)">⬅️</button>
+
+<button onclick="mover(1,0)">➡️</button>
+
+<br>
+
+<button onclick="mover(0,1)">⬇️</button>
+
+</div>
+
+
+<h2 id="msg"></h2>
+
+
+</div>
+
+
+
+<style>
+
+body{
+
+background:#2ecc71;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+height:100vh;
+
+font-family:Arial;
+
+}
+
+
+#lab{
+
+background:white;
+
+padding:20px;
+
+border-radius:25px;
+
+text-align:center;
+
+}
+
+
+#mapa{
+
+width:300px;
+
+height:300px;
+
+background:#95a5a6;
+
+position:relative;
+
+border:5px solid #2c3e50;
+
+margin:20px;
+
+}
+
+
+#dinoLab{
+
+position:absolute;
+
+font-size:35px;
+
+left:20px;
+
+top:20px;
+
+}
+
+
+#saida{
+
+position:absolute;
+
+font-size:35px;
+
+right:20px;
+
+bottom:20px;
+
+}
+
+
+#controles button{
+
+width:70px;
+
+height:50px;
+
+font-size:25px;
+
+background:#3498db;
+
+color:white;
+
+border:0;
+
+border-radius:15px;
+
+margin:5px;
+
+}
+
+
+</style>
+
+`;
+
+
+}
+
+
+
+let posX=20;
+
+let posY=20;
+
+
+function mover(x,y){
+
+
+posX+=x*20;
+
+posY+=y*20;
+
+
+if(posX<0) posX=0;
+
+if(posY<0) posY=0;
+
+if(posX>250) posX=250;
+
+if(posY>250) posY=250;
+
+
+
+let dino=document.getElementById("dinoLab");
+
+
+dino.style.left=posX+"px";
+
+dino.style.top=posY+"px";
+
+
+
+if(posX>=240 && posY>=240){
+
+
+document.getElementById("msg").innerHTML=
+"🏆 Você venceu o labirinto!";
+
+
+}
+
+
+}
+
+
+
+function fim(){
+
+document.body.innerHTML=`
+
+<h1 style="text-align:center;color:green">
+
+🦖 Obrigado por jogar!
+
+</h1>
+
+`;
+
+}
+
+
+
+carregar();
+
+
+</script>
+
+
+</body>
+
+</html>
